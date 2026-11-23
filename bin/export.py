@@ -227,6 +227,11 @@ if __name__ == "__main__":
     pts = gpd.GeoSeries(gpd.points_from_xy(fine.ox, fine.oy), crs=PROJ, index=fine.index)
     in_area = (fine.group == "uncharted") & pts.within(areas)
     fine.loc[in_area, "group"] = "in_charted_area"
+    if os.path.exists(f"{DATA}/dump_areas.gpkg"):
+        dumps = gpd.read_file(f"{DATA}/dump_areas.gpkg").to_crs(PROJ).union_all()
+        in_dump = (fine.group == "uncharted") & pts.within(dumps)
+        fine.loc[in_dump, "group"] = "in_dump_ground"
+        print(int(in_dump.sum()), "dropped inside charted dumping grounds:", ",".join(fine[in_dump].id))
     hand = {}
     if os.path.exists(f"{OUTA}/hand_check.json"):
         hand = json.load(open(f"{OUTA}/hand_check.json"))
@@ -328,7 +333,7 @@ if __name__ == "__main__":
         json.dump(hunt, open(os.path.join(WEB, "hunt.json"), "w"), indent=1)
     if os.environ.get("ALL") == "1":
         os.makedirs(os.path.join(WEB, "hf", "all"), exist_ok=True)
-        GROUP = {"uncharted": "Not charted", "charted": "Charted wreck", "in_charted_area": "Inside a charted reef or obstruction area", "on_old_list": "On NOAA's old wreck list"}
+        GROUP = {"uncharted": "Not charted", "charted": "Charted wreck", "in_charted_area": "Inside a charted reef or obstruction area", "on_old_list": "On NOAA's old wreck list", "in_dump_ground": "Inside a charted dumping ground"}
         items = []
         for i, r in enumerate(fine.sort_values("score", ascending=False).itertuples(), 1):
             aid = f"A{i:03d}"
