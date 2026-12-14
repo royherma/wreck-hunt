@@ -1,7 +1,7 @@
 import json, os, sys, threading, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
-PIECE = 16 * 1024 * 1024
+PIECE = int(os.environ.get("PIECE_MB", "16")) * 1024 * 1024
 CONN = int(os.environ.get("CONN", "12"))
 
 
